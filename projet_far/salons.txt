@@ -1,0 +1,2 @@
+salon|a|0|
+salon2|test|1|

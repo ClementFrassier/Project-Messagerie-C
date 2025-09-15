@@ -1,0 +1,34 @@
+@startuml Projet_FAR
+    participant Client
+    participant ServeurPrincipal
+    participant ProcessusEnfant
+    participant BaseDonnées
+
+    Note over Client,ServeurPrincipal: 1. Connexion du Client
+    Client->ServeurPrincipal: connect(pseudo, mdp)
+    ServeurPrincipal->BaseDonnées: vérifierIdentifiants(pseudo, mdp)
+    alt Identifiants valides
+        BaseDonnées-->ServeurPrincipal: OK
+        ServeurPrincipal->ServeurPrincipal: fork() → Crée ProcessusEnfant
+        ServeurPrincipal->Client: "Connexion réussie"
+    else Identifiants invalides
+        BaseDonnées-->ServeurPrincipal: Erreur
+        ServeurPrincipal->Client: "Échec de connexion"
+    end
+
+    Note over Client,ProcessusEnfant: 2. Envoi d'un Message
+    Client->ProcessusEnfant: @msg Salon1
+    ProcessusEnfant->BaseDonnées: vérifierSalon("Salon1")
+    BaseDonnées-->ProcessusEnfant: ListeMembres
+    loop Pour chaque membre
+        ProcessusEnfant->ProcessusEnfant: Trouver son socket
+        ProcessusEnfant->Client: Renvoie du message (via TCP)
+    end
+
+    Note over Client,ProcessusEnfant: 3. Gestion des Salons
+    Client->ProcessusEnfant: @join Salon2
+    ProcessusEnfant->BaseDonnées: ajouterAuSalon(pseudo, "Salon2")
+    BaseDonnées-->ProcessusEnfant: Confirmé
+    ProcessusEnfant->Client: "Rejoint Salon2"
+
+@enduml
